@@ -1,0 +1,25 @@
+name: Publish ModelProof Round 2 Docker image
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "round2/**"
+      - ".github/workflows/docker-publish.yml"
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test demo
+        working-directory: round2
+        run: python3 test_round2.py
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./round2
+          push: true
+          tags: remmylof/modelproof-demo:latest
